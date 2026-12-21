@@ -365,6 +365,8 @@ For disable and regeneration, `code` accepts a TOTP code or a backup code. Five 
 }
 ```
 
+When the channel has slowmode enabled, another message within the window is rejected with `429 Too Many Requests`. The `Retry-After` header and `details.retryAfter` (in seconds) say when the next message is allowed. Members with the Manage Messages permission are exempt.
+
 ### Reactions & Pinning
 
 - `POST /messages/{id}/reactions` - Add reaction (`{"emoji": "�"}`)
