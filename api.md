@@ -178,6 +178,47 @@ These models represent the structure of the JSON objects returned in the `data` 
 - **Request**: `{"refreshToken": "string"}`
 - **Response**: `AuthResponse`
 
+### Two-Factor Authentication
+
+When 2FA is enabled, login returns `{"requires2FA": true}` without tokens until `totpCode` is supplied. That field accepts either a 6-digit authenticator code or a backup code.
+
+#### Start setup
+
+- **Path**: `POST /auth/2fa/enable` (Auth required)
+- **Request**: `{"password": "string"}`
+- **Response**:
+  ```json
+  {
+    "data": {
+      "secret": "string",
+      "otpUri": "otpauth://totp/...",
+      "qrCode": "data:image/png;base64,..."
+    }
+  }
+  ```
+
+#### Finish setup
+
+- **Path**: `POST /auth/2fa/verify` (Auth required)
+- **Request**: `{"code": "123456"}`
+- **Response**: `{"data": {"backupCodes": ["XXXX-XXXX-XXXX"]}}`
+
+Backup codes are returned only once and are stored hashed. Each code works a single time.
+
+#### Disable
+
+- **Path**: `POST /auth/2fa/disable` (Auth required)
+- **Request**: `{"password": "string", "code": "123456"}`
+- **Response**: `{"message": "2FA disabled successfully"}`
+
+#### Regenerate backup codes
+
+- **Path**: `POST /auth/2fa/backup-codes` (Auth required)
+- **Request**: `{"password": "string", "code": "123456"}`
+- **Response**: `{"data": {"backupCodes": ["XXXX-XXXX-XXXX"]}}`
+
+For disable and regeneration, `code` accepts a TOTP code or a backup code. Five invalid codes lock 2FA operations for the account for 15 minutes.
+
 ## User Management
 
 ### Get Current User
